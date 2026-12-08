@@ -1,0 +1,23 @@
+{
+  "_comment": "An example, not a recommendation for every setup. The sandbox runs each shell command with file writes limited to the working folders and network limited to the listed domains; the deny list keeps destructive commands out of the agent's reach (it moves files to deleted/ instead). Commands that need more (SSH to the machines, for example) are run outside the sandbox one at a time, each one approved or reviewed.",
+  "permissions": {
+    "defaultMode": "default",
+    "deny": [
+      "Bash(rm -rf:*)",
+      "Bash(sudo:*)",
+      "Bash(sudo*)",
+      "Bash(docker rm*)",
+      "Bash(docker rm -f *)",
+      "Bash(docker system prune*)",
+      "Bash(kubectl delete*)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true,
+    "network": {
+      "allowedDomains": ["github.com", "*.github.com", "*.githubusercontent.com", "pypi.org", "files.pythonhosted.org"],
+      "allowLocalBinding": true
+    }
+  }
+}

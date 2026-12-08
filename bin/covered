@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""covered WORD [WORD ...]: before asking the owner, find whether their standing orders, security rules or recorded
+decisions already cover it. Prints each matching line (all words, any case) with its file, line number and, for
+decisions, the decision's heading. If their words cover it, act and quote them; if a rule says ask, ask.
+
+Why: an agent asks too often about what was already decided, and too rarely about what was not. Searching the
+owner's own words first makes both mistakes rarer, and the quote goes into the pre-check. Read-only.
+"""
+import os
+import sys
+
+KIT = os.path.expanduser(os.environ.get("SYSADMIN_KIT", "~/sysadmin-kit"))
+FILES = ["STANDING-ORDERS.md", "SECURITY-RULES.md", "method/decisions.md"]
+
+
+def main(words):
+    words = [w.lower() for w in words]
+    found = 0
+    for rel in FILES:
+        try:
+            with open(os.path.join(KIT, rel), encoding="utf-8") as f:
+                lines = f.read().splitlines()
+        except OSError:
+            print(f"({rel}: not readable)")
+            continue
+        heading = ""
+        for n, line in enumerate(lines, 1):
+            if line.startswith("#"):
+                heading = line.lstrip("# ").strip()
+            if all(w in line.lower() for w in words):
+                found += 1
+                where = f"{rel}:{n}" + (f"  [{heading[:70]}]" if rel.endswith("decisions.md") and heading else "")
+                print(f"{where}\n    {line.strip()[:300]}")
+    print(f"-- {found} matching line(s) for: {' '.join(words)}" + ("" if found else ". Not covered: ask the owner."))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print("usage: covered WORD [WORD ...]", file=sys.stderr)
+        sys.exit(2)
+    main(sys.argv[1:])

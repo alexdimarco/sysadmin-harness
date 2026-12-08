@@ -1,0 +1,27 @@
+#!/bin/bash
+# ledger: append one line to the catch ledger, the time read from the clock (never typed). Append only: this script
+# never edits or deletes a line. Shape and idea from Limen, the record's keeper, who wrote the first version.
+# Usage:  ledger catch|ceremony|miss "<case id>" "<what the check found or changed>" "<what would have happened without it>"
+#         ledger correction "<case id>" "<time of the line corrected, e.g. 2026-11-25 13:41>" "<the correction>"
+#   catch:    a check changed a decision or found a defect.
+#   ceremony: a check ran and changed nothing.
+#   miss:     the harness should have acted and did not.
+# Why: a check that never catches anything may be ceremony, and one that misses is a gap; only a count written at the
+# time, never from memory later, can tell which.
+set -euo pipefail
+kind="${1:-}"; case_id="${2:-}"; what="${3:-}"; without="${4:-}"
+case_id="${case_id//[$'\r\n']/ }"; what="${what//[$'\r\n']/ }"; without="${without//[$'\r\n']/ }"   # one event, one line
+case "$kind" in catch|ceremony|miss|correction) ;; *) echo "usage: ledger catch|ceremony|miss|correction \"<case>\" \"<what>\" \"<without it>\"" >&2; exit 2 ;; esac
+[ -n "$case_id" ] && [ -n "$what" ] && [ -n "$without" ] || { echo "ledger: all four arguments are needed" >&2; exit 2; }
+kit="${SYSADMIN_KIT:-$HOME/sysadmin-kit}"; f="$kit/catch-ledger.md"
+local_t="$(date '+%Y-%m-%d %H:%M %Z')"; utc_t="$(date -u '+%H:%M')"
+host="$(hostname -s 2>/dev/null || hostname)"
+cc_ver="$(claude --version 2>/dev/null | head -1 | tr -d '\n' || true)"; [ -n "$cc_ver" ] || cc_ver="claude version unknown"
+if [ ! -f "$f" ]; then
+  printf '# Catch ledger\n\nOne line per event, written at the time by bin/ledger, never from memory, never edited. catch: a check changed a decision or found a defect. ceremony: a check ran and changed nothing. miss: the harness should have acted and did not. A wrong line gets a correction line after it; the first line stays.\n\n' > "$f"
+fi
+case "$kind" in
+  correction) printf -- '- %s (%s UTC) | %s | correction of %s | %s | %s\n' "$local_t" "$utc_t" "$host" "$what" "$case_id" "$without" >> "$f" ;;
+  *)          printf -- '- %s (%s UTC) | %s | %s | %s | %s | %s | %s\n' "$local_t" "$utc_t" "$host" "$cc_ver" "$kind" "$case_id" "$what" "$without" >> "$f" ;;
+esac
+printf '%s\n' "ledger: $kind for $case_id at $local_t, in $f"

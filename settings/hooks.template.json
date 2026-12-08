@@ -1,0 +1,54 @@
+{
+  "env": {
+    "CLAUDE_CODE_SHELL": "@BASH@"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "SYSADMIN_KIT='@KIT@' python3 -I '@KIT@/hooks/role.py' 2>/dev/null || true", "timeout": 10 }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "cat '@KIT@/method-rule.md' 2>/dev/null || true" },
+          { "type": "command", "command": "cat '@KIT@/PRECHECK.md' 2>/dev/null || true" },
+          { "type": "command", "command": "SYSADMIN_KIT='@KIT@' python3 -I '@KIT@/hooks/role.py' 2>/dev/null || true", "timeout": 10 }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit",
+        "hooks": [
+          { "type": "command", "command": "python3 -I '@KIT@/hooks/shell_guard.py' 2>/dev/null || true", "timeout": 5 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "SYSADMIN_KIT='@KIT@' python3 -I '@KIT@/hooks/command_log.py' 2>/dev/null || true", "timeout": 10 }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "SYSADMIN_KIT='@KIT@' python3 -I '@KIT@/hooks/command_log.py' 2>/dev/null || true", "timeout": 10 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "SYSADMIN_KIT='@KIT@' python3 -I '@KIT@/hooks/turn_end_check.py' 2>/dev/null || true", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}

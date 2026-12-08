@@ -1,0 +1,52 @@
+#!/bin/bash
+# wl: append to today's worklog with the time read from the clock, never typed by hand.
+# Why: hand-typed times were wrong often enough to matter; an agent cannot tell the time without reading it.
+# Usage:  wl head   "<title>"                 -> "## 08:40 EST (13:40 UTC): <title>"
+#         wl asked  "<the owner's words>"      -> "- 08:40 Asked: ..."
+#         wl pre    "<pre-check: approval / target read / test / way back / others / cost / keys>"
+#         wl did    "<exact command or change, no secrets>"
+#         wl result "<what was read back>"     (closes the newest open pre-check; "partial: ..." if still running)
+#         wl back   "<the way back>"
+#         wl note   "<anything else: findings, the owner's decisions in their words, slips (mine included)>"
+# A wrong line is corrected by a new line beside it ("Correction: ..."), never by editing the old one.
+set -euo pipefail
+field="${1:-}"; shift || true; text="$*"
+[ -n "$field" ] && [ -n "$text" ] || { echo "usage: wl head|asked|pre|did|result|back|note \"text\"" >&2; exit 2; }
+kit="${SYSADMIN_KIT:-$HOME/sysadmin-kit}"; dir="$kit/worklog"; mkdir -p "$dir"
+f="$dir/$(date +%F).md"
+local_t="$(date '+%H:%M')"; zone="$(date '+%Z')"; utc_t="$(date -u '+%H:%M')"
+[ -f "$f" ] || printf '# Worklog, %s\n' "$(date '+%A %e %B %Y' | tr -s ' ')" > "$f"
+case "$field" in
+  head)   printf '\n## %s %s (%s UTC): %s\n' "$local_t" "$zone" "$utc_t" "$text" >> "$f" ;;
+  asked)  printf -- '- %s Asked: %s\n'     "$local_t" "$text" >> "$f" ;;
+  pre)    printf -- '- %s Pre-check: %s\n' "$local_t" "$text" >> "$f" ;;
+  did)    printf -- '- %s Did: %s\n'       "$local_t" "$text" >> "$f" ;;
+  result) printf -- '- %s Result: %s\n'    "$local_t" "$text" >> "$f" ;;
+  back)   printf -- '- %s Way back: %s\n'  "$local_t" "$text" >> "$f" ;;
+  note)   printf -- '- %s Note: %s\n'      "$local_t" "$text" >> "$f" ;;
+  *) echo "wl: unknown field '$field' (head|asked|pre|did|result|back|note)" >&2; exit 2 ;;
+esac
+printf '%s\n' "logged to $f at $local_t $zone"
+if [ "$field" = result ]; then
+  # Name the pre-check this result closes (the newest one still open, as the end-of-turn check pairs them), so a
+  # result that covers two pre-checks is seen now, not at the end of the turn. Never fails the logging above.
+  python3 -I - "$f" <<'PY' || true
+import re, sys
+open_ = []
+closed = None
+for line in open(sys.argv[1], encoding="utf-8"):
+    m = re.match(r"^- (\d{1,2}:\d{2}) (Pre-check|Result): ?(.*)$", line.rstrip("\n"))
+    if not m:
+        continue
+    if m.group(2) == "Pre-check":
+        open_.append((m.group(1), m.group(3)))
+    else:
+        closed = open_.pop() if open_ else None
+if closed:
+    print("closes the %s pre-check: %s" % (closed[0], closed[1][:90]))
+else:
+    print("no open pre-check was waiting: if this is not the result of a change, it belongs in 'wl note'")
+if open_:
+    print("still open: %d pre-check(s), newest %s: %s" % (len(open_), open_[-1][0], open_[-1][1][:70]))
+PY
+fi

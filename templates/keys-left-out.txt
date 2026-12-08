@@ -1,0 +1,7 @@
+# Keys left out of the password manager ON PURPOSE, with the reason. Read by bin/keys-saved.py (lines starting "local:").
+# Format: local:<glob of the path as keys-saved.py shows it><TAB><reason><TAB><whose word, with the date>
+# The test: "if this one file is lost or damaged while everything else still runs, can we get it back or make it again
+# without a copy?" A key that unlocks data kept somewhere else (a backup, a storage bucket) is never left out without
+# the owner's word.
+# Example (a temporary key that is made again on every run):
+# local:*/secrets/session-*.tmp	made again on every run; nothing is lost without it	owner, <YYYY-MM-DD>
