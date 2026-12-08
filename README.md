@@ -22,8 +22,10 @@ Anyone can review and reuse it. What people bring to it and what they create wit
 Most safeguards were added in response to a mistake made in practice. Sharing the harness gives others a chance to
 learn from those mistakes before they encounter them.
 
-Published as is, not maintained for others. Read for leaks by the owner and by the record's keeper on 8 December
-2026, and scanned by the agent; nothing names the machines, addresses or people it was built for.
+Published as is. Issues are open, and replies are best effort: there is no promise of a response, a fix or a
+timeline. Issues are public, so leave out anything private from your own setup. Read for leaks by the owner and by
+the record's keeper on 8 December 2026, and scanned by the agent; nothing names the machines, addresses or people it
+was built for.
 
 ## What the agent is shown, every turn
 

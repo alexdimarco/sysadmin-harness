@@ -1,3 +1,5 @@
+1f103c6a9dd07cd13a9a6f17ace6b813f47747eb9cb7e00488cb2073caaf91bb  ./.github/ISSUE_TEMPLATE/config.yml
+88494aae5e46df0dcdfcb4cca6d6fb455ea0e0a668d06bfcb4c677a77bf2a051  ./.github/ISSUE_TEMPLATE/question-or-report.md
 fbf7b3466547beb52fa121d966ff637755d47039dafaed4e0e26154e4ad3d16e  ./bin/covered
 ee178a60e272ca91452d2b458a039b13185166c1176e82fb769ec13b824a76c7  ./bin/keys-saved.py
 e30c5e7f45036b1b3daa8a62637f058614f5508ac658cfe6c1bac2ea4152536c  ./bin/ledger
@@ -10,7 +12,7 @@ f0b26af036546e1135d46b88d813b8f2deaf4a24828306bea5c951093487d3f2  ./hooks/comman
 c5585e34430cd61bddd9aa8c271cd48937d0142a13e4ec158ff3eba79076e46d  ./hooks/turn_end_check.py
 3cd803727e9fd8803ce04016f7fb172ad3403a1280d88b3e72eea67842cb82c8  ./install.sh
 319379c0d6ab01a698452a68f7d5076ca7382b53efe1ba9b899b76e942baf612  ./LICENSE
-2db0f629c3764a438fd656715542e5ccb49995647368aad64b05b009b0df305e  ./README.md
+bf285468fb6416f5f10900df3b5598590cf21bfcd087659a2e7096234a7ef924  ./README.md
 f5829f6a07c687afedcef19fcf343814e748d0b6d3f9e3deb832dc3d78e5ccbf  ./settings/hooks.template.json
 2c06026ee200bc58fca0e417336f62e230ac422db8baa5291a6a747b26eac0b9  ./settings/permissions.example.json
 f1e6c9b6fae3056204738d98e8968febb57385fdeee7d75236fe8cda388f1662  ./templates/CLAUDE-section.md
