@@ -1,6 +1,9 @@
 #!/bin/bash
 # install.sh: set up the sysadmin harness in a kit folder (default ~/sysadmin-kit).
-#   bash install.sh [kit folder]
+#   bash install.sh [--yes] [kit folder]
+# First the base plugin, limen-harness (github.com/alexdimarco/limen-harness): the harness is a specific-purpose kit
+# on top of it. If Claude Code has no limen-harness 0.5.2 or later, it is installed from its own marketplace, after a
+# yes on the terminal (or with --yes). That is the one change this script makes outside the kit folder.
 # Copies the hooks, tools and templates into the kit, never over a file that is already there (those are listed and
 # left alone), and writes <kit>/settings-hooks.json with the kit's path filled in.
 # It does NOT change ~/.claude: merging the hooks into settings.json and the section into CLAUDE.md are yours to do
@@ -8,6 +11,8 @@
 # Way back: remove the hook entries you merged, then move the kit folder aside.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd -P)
+yes=0
+if [ "${1:-}" = "--yes" ]; then yes=1; shift; fi
 kit="${1:-$HOME/sysadmin-kit}"
 case "$kit" in *"'"*|*'"'*|*'\'*|*'|'*|*'&'*) echo "the kit path may not contain quotes, backslashes, | or &: $kit" >&2; exit 2 ;; esac
 mkdir -p "$kit"
@@ -38,6 +43,66 @@ elif [ "$system" = Linux ]; then
   notes="$notes
   - Linux: bash $bash_major; the shell guard warns about macOS-only forms (sed -i '', date -v, stat -f, pbcopy...)."
 fi
+
+# The base plugin first (Alex DiMarco, 10 Dec 2026: the base "would be for any agent"; the specific-purpose
+# harnesses check that the most recent one is installed and install it first).
+BASE_MARKET=alexdimarco/limen-harness
+BASE_MIN=0.5.2
+base_state() {  # prints: ok|old <plugin id> <version>, missing, or nocli
+  command -v claude >/dev/null || { echo nocli; return 0; }
+  claude plugin list --json 2>/dev/null | python3 -I -c '
+import json, sys
+want = tuple(int(x) for x in sys.argv[1].split("."))
+try:
+    items = json.load(sys.stdin)
+except ValueError:
+    items = []
+best = None
+for p in items if isinstance(items, list) else []:
+    pid = str(p.get("id", ""))
+    if pid.split("@")[0] != "limen-harness" or not p.get("enabled"):
+        continue
+    try:
+        v = tuple(int(x) for x in str(p.get("version", "")).split(".")[:3])
+    except ValueError:
+        v = (0,)
+    if best is None or v > best[1]:
+        best = (pid, v, str(p.get("version")))
+print("missing" if best is None else "%s %s %s" % ("ok" if best[1] >= want else "old", best[0], best[2]))
+' "$BASE_MIN"
+}
+base=$(base_state)
+case "$base" in
+  ok\ *) echo "base plugin: ${base#ok } (at least $BASE_MIN) ok" ;;
+  nocli) notes="$notes
+  - The base plugin was not checked: no 'claude' command here. Install it in Claude Code before the harness:
+      claude plugin marketplace add $BASE_MARKET && claude plugin install limen-harness@limen-harness" ;;
+  old\ *@synced\ *) notes="$notes
+  - The base plugin here is claude.ai's copy, ${base#old }, older than $BASE_MIN: upload the new one on claude.ai
+    (from github.com/$BASE_MARKET). A second copy from GitHub is not installed beside it." ;;
+  *)
+    what="not installed"; [ "$base" = missing ] || what="at ${base#old }"
+    answer=n
+    if [ "$yes" -eq 1 ]; then answer=y
+    elif [ -t 0 ]; then
+      printf 'The base plugin limen-harness %s or later is %s. Install it now from github.com/%s? [y/N] ' "$BASE_MIN" "$what" "$BASE_MARKET"
+      read -r answer || answer=n
+    fi
+    if [ "$answer" = y ] || [ "$answer" = Y ]; then
+      claude plugin marketplace add "$BASE_MARKET" >/dev/null 2>&1 || true   # already added is fine
+      if [ "$base" = missing ]; then claude plugin install limen-harness@limen-harness
+      else claude plugin update limen-harness@limen-harness; fi
+      base=$(base_state)
+      case "$base" in
+        ok\ *) echo "base plugin: ${base#ok } installed ok" ;;
+        *) echo "the base plugin is still $base after installing: see 'claude plugin list'" >&2; exit 1 ;;
+      esac
+    else
+      notes="$notes
+  - The base plugin limen-harness $BASE_MIN or later is $what. Install or update it before using the harness:
+      claude plugin marketplace add $BASE_MARKET && claude plugin install limen-harness@limen-harness"
+    fi ;;
+esac
 
 kept=""
 put() {  # put <source> <destination> [mode]

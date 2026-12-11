@@ -114,7 +114,12 @@ Both are tested (macOS 26 with its bash 3.2; Debian 13 with bash 5). Nothing is 
 
     bash install.sh ~/sysadmin-kit
 
-It copies everything into the kit folder without overwriting anything there, writes `settings-hooks.json` with the
+First it checks the base plugin, [limen-harness](https://github.com/alexdimarco/limen-harness) 0.5.2 or later: the
+clock, model and session read from Claude Code every turn, marked compactions, and a diary that is reviewed. The
+harness is a specific-purpose kit on top of it. If Claude Code has no such copy, it asks to install it from its own
+marketplace (`bash install.sh --yes ~/sysadmin-kit` installs it without asking). If the only copy is claude.ai's and
+it is older, it tells you to update it there rather than install a second one. That is the only change it makes
+outside the kit folder. Then it copies everything into the kit folder without overwriting anything there, writes `settings-hooks.json` with the
 paths filled in, and pipe-tests each hook with sample input. It does not touch `~/.claude`: you merge the hooks into
 `settings.json` and the section into `CLAUDE.md` yourself, after reading them. Then fill in the standing orders with
 the owner, and start a session with "sysadmin role on".
