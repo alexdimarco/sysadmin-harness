@@ -45,6 +45,9 @@ message:
    are 7 or more days past their last review, one more line says the review is due.
 
 At the start of every session, `role.py` also tells the person whether the role is on, and how to turn it on.
+A session that Claude Code copies from one with the role (moved to the background, forked, or resumed under a new
+id) keeps the role: `role.py` reads the copy's own "derived-from" line in its transcript. Typing "sysadmin role off"
+in the copy stops it there.
 
 ## What runs around the agent
 
